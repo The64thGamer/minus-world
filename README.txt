@@ -1,0 +1,1 @@
+Minus World is an in-development game set in your terminal that will focus on sandbox survival in a top-down world. Maps will be limited in size, but traversal into neighboring maps can be infinite, in both directions and dimensions. Players will always have one save file, and creating a new character will simply place you somewhere else in the same world.
