@@ -98,14 +98,22 @@ func wrap_text(text: String, width: int) -> PackedStringArray:
 		lines.append(line)
 	return lines
 
-func draw_subwindow_string(text: String, arrangement: window_type):
+func draw_subwindow_string(text: String, arrangement: window_type, scroll: int = 0):
 	var height = get_height(arrangement) - margin * 2 + 1
 	var width = get_width(arrangement) - margin * 2 + 1
 	var posX = get_posX(arrangement) + margin
 	var posY = get_posY(arrangement) + margin
 	var lines := wrap_text(text, width)
-	for i in mini(lines.size(), height):
-		draw_absolute_string(lines[i], posX, posY + i)
+	scroll = clampi(scroll, 0, maxi(lines.size() - height, 0))
+	var more_above = scroll > 0
+	var more_below = scroll + height < lines.size()
+	for i in mini(lines.size() - scroll, height):
+		var line := lines[i + scroll]
+		if i == 0 and more_above:
+			line = "▲ scroll up ▲"
+		elif i == height - 1 and more_below:
+			line = "▼ scroll down ▼"
+		draw_absolute_string(line.left(width), posX, posY + i)
 	
 func draw_subwindow_list(list: Array[String], selected: int, arrangement: window_type, style: list_style):
 	var height = get_height(arrangement) - margin * 2 + 1

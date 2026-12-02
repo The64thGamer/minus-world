@@ -61,7 +61,7 @@ func _ready() -> void:
 	term_text_prior_to_game = sh("stty -g < /dev/tty").strip_edges()
 	sh("stty -icanon -echo min 1 time 0 < /dev/tty")
 	update_size()
-	printraw(ESC + "[?1049h" + ESC + "[?25l")
+	printraw(ESC + "[?1049h" + ESC + "[?25l" + ESC + "[?1007l" + ESC + "[?1000h" + ESC + "[?1006h")
 	printraw(ESC + "[?u" + ESC + "[c")
 	reset_buffer()
 	stdin_thread.start(read_stdin_loop)
@@ -88,7 +88,7 @@ func _exit_tree() -> void:
 	if kitty_supported:
 		printraw(ESC + "[<u")
 	sh("stty %s < /dev/tty" % (term_text_prior_to_game if term_text_prior_to_game != "" else "sane"))
-	printraw(ESC + "[?25h" + ESC + "[?1049l")
+	printraw(ESC + "[?1006l" + ESC + "[?1000l" + ESC + "[?1007h" + ESC + "[?25h" + ESC + "[?1049l")
 
 func clear() -> void:
 	printraw(ESC + "[2J" + ESC + "[H")
@@ -219,13 +219,21 @@ func parse_pending() -> void:
 		pending = ""
 		handle_csi(seq.substr(2, seq.length() - 3), seq[seq.length() - 1])
 
+func send_wheel(button: MouseButton) -> void:
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = button
+		e.pressed = pressed
+		Input.parse_input_event(e)
+
 func handle_csi(params: String, final: String) -> void:
-	if params.begins_with("?"):
-		if final == "u":
-			kitty_supported = true
-			printraw(ESC + "[>11u")
-		elif final == "c":
-			probe_done = true
+	if params.begins_with("<"):
+		if final == "M":
+			var wheel := int(params.substr(1).split(";")[0]) & 67
+			if wheel == 64:
+				send_wheel(MOUSE_BUTTON_WHEEL_UP)
+			elif wheel == 65:
+				send_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 		return
 
 	var parts := params.split(";")
