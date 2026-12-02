@@ -1,0 +1,42 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="minus world"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Terminal="*uid://bewr8b7ipq2ie"
+Tui="*uid://dpd0y7tvkr562"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+display_server/driver.windows="headless"
+display_server/driver.linuxbsd="headless"
+display_server/driver.android="headless"
+display_server/driver.ios="headless"
+display_server/driver.visionos="headless"
+display_server/driver.macos="headless"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
