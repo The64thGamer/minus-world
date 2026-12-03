@@ -201,7 +201,7 @@ func parse_pending() -> void:
 		var c := pending.unicode_at(0)
 		pending = ""
 		if c < 128:
-			tap_key(map_codepoint(c))
+			tap_key(map_codepoint(c), c)
 		return
 	if pending.length() == 1:
 		esc_timer = 0.05
@@ -268,16 +268,17 @@ func map_codepoint(c: int) -> int:
 		return c - 32
 	return c
 
-func send_key(keycode: int, pressed: bool, echo := false) -> void:
+func send_key(keycode: int, pressed: bool, echo := false, unicode := 0) -> void:
 	var e := InputEventKey.new()
 	e.keycode = keycode
 	e.physical_keycode = keycode
+	e.unicode = unicode
 	e.pressed = pressed
 	e.echo = echo
 	Input.parse_input_event(e)
 
-func tap_key(keycode: int) -> void:
-	send_key(keycode, true)
+func tap_key(keycode: int, unicode := 0) -> void:
+	send_key(keycode, true, false, unicode)
 	send_key(keycode, false)
 
 

@@ -127,7 +127,7 @@ func draw_subwindow_list(list: Array[String], selected: int, arrangement: window
 		
 		match(style):
 			list_style.bullet_point:
-				final = "•" + final
+				final = "• " + final
 			list_style.numbered:
 				final = str(i+1) + ". " + final
 		
