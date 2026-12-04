@@ -5,7 +5,6 @@ const TILE_SIZE := Vector2i(10, 5)
 const TILE_BYTES := 6
 
 var playerFileName :String
-var playerData
 var goodToGo = false
 var camera : TermCam
 var player : Player
@@ -15,11 +14,11 @@ var worldBin : PackedByteArray
 func startGame() -> bool:
 	if playerFileName == "":
 		return false
-	playerData = SaveDirector.get_character(playerFileName)
+	var playerData = SaveDirector.get_character(playerFileName)
 	if playerData == null:
 		return false
 	if !playerData.has("posX") ||!playerData.has("posY") || !playerData.has("posZ") || !playerData.has("posW"):
-		generatePlayerPosition()
+		generatePlayerPosition(playerData)
 		playerData = SaveDirector.get_character(playerFileName)
 	
 	var filename = str(playerData.get("posX") as int)+"_"+str(playerData.get("posY") as int)+"_"+str(playerData.get("posZ") as int)+"_"+str(playerData.get("posW") as int)
@@ -35,12 +34,18 @@ func startGame() -> bool:
 	worldBin = SaveDirector.get_world_bin(filename)
 	if worldBin.size() != int(worldMeta["width"]) * int(worldMeta["height"]) * TILE_BYTES:
 		return false
-			
+	
+	if !playerData.has("floatX") ||!playerData.has("floatY"):
+		generatePlayerFloats(playerData)
+		playerData = SaveDirector.get_character(playerFileName)
+	
 	camera = TermCam.new()
 	add_child(camera)
 	player = Player.new()
 	player.maxX = worldMeta.get("width")
 	player.maxY = worldMeta.get("height")
+	player.playerData = playerData
+	player.playerFileName = playerFileName
 	add_child(player)
 	
 	goodToGo = true
@@ -74,12 +79,20 @@ func renderTiles():
 			if tx < 0 or tx >= width:
 				continue
 			var tile := worldBin.decode_u16((ty * width + tx) * TILE_BYTES)
-			Terminal.set_cell(sx, sy, "x" if tile == 1 else ".")
+			Terminal.set_cell(sx, sy, "=" if tile == 1 else ".")
 
-func generatePlayerPosition():
-	playerData.set("posX",randi_range(-500,500))
-	playerData.set("posY",randi_range(-500,500))
-	playerData.set("posZ",0)
-	playerData.set("posW",0)
-	SaveDirector.save_character(playerData,playerFileName)
+func generatePlayerPosition(data:Dictionary):
+	data.set("posX",randi_range(-500,500))
+	data.set("posY",randi_range(-500,500))
+	data.set("posZ",0)
+	data.set("posW",0)
+	SaveDirector.save_character(data,playerFileName)
+	return
+
+func generatePlayerFloats(data:Dictionary):
+	var width = worldMeta.get("width")
+	var height = worldMeta.get("height")
+	data.set("floatX",randf_range(width / 10 * 4,width / 10 * 6))
+	data.set("floatY",randf_range(height / 10 * 4,height / 10 * 6))
+	SaveDirector.save_character(data,playerFileName)
 	return
