@@ -55,6 +55,9 @@ func get_character(file: String) -> Variant:
 func get_world(file: String) -> Variant:
 	return _load_json(SAVES_DIR + WORLD + file + ".json")
 
+func get_world_bin(file: String) -> PackedByteArray:
+	return FileAccess.get_file_as_bytes(SAVES_DIR + WORLD + file + ".bin")
+
 func _load_json(path: String, fallback: Variant = null) -> Variant:
 	if not FileAccess.file_exists(path):
 		return fallback

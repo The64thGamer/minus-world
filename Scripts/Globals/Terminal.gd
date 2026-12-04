@@ -227,6 +227,11 @@ func send_wheel(button: MouseButton) -> void:
 		Input.parse_input_event(e)
 
 func handle_csi(params: String, final: String) -> void:
+	if params.begins_with("?"):
+		if final == "u" and not kitty_supported:
+			kitty_supported = true
+			printraw(ESC + "[>27u")
+		return
 	if params.begins_with("<"):
 		if final == "M":
 			var wheel := int(params.substr(1).split(";")[0]) & 67
@@ -254,7 +259,8 @@ func handle_csi(params: String, final: String) -> void:
 		return
 
 	if kitty_supported:
-		send_key(keycode, event != 3, event == 2)
+		var unicode := int(parts[2].split(":")[0]) if parts.size() > 2 else 0
+		send_key(keycode, event != 3, event == 2, unicode)
 	else:
 		tap_key(keycode)
 
