@@ -21,6 +21,8 @@ config/icon="res://icon.svg"
 Terminal="*uid://bewr8b7ipq2ie"
 Tui="*uid://dpd0y7tvkr562"
 SaveDirector="*uid://bhu4a3eeewjm7"
+WorldGenerator="*uid://n3ajonybwgpc"
+AudioDirector="*uid://diaxpq7g2nd02"
 
 [display]
 

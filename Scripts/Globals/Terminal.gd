@@ -319,7 +319,7 @@ func relaunch_in_terminal() -> bool:
 		return true
 
 	var prog: String = cmd.pop_front()
-	var inner := "%s --headless --path %s -- --in-terminal; stty sane" % [
+	var inner := "%s --display-driver headless --path %s -- --in-terminal; stty sane" % [
 		string_to_quote(OS.get_executable_path()),
 		string_to_quote(ProjectSettings.globalize_path("res://")),
 	]

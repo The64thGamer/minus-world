@@ -4,6 +4,7 @@ var selected : int = 0
 var currentMenu : Menu = Menu.main_menu
 var optionsWiki : Array[String] = []
 var optionsCharacterSelect : Array[String] = []
+var optionsCharacterSelectFiles : Array[String] = []
 var currentScroll = 0
 
 enum Menu{
@@ -19,7 +20,18 @@ const OPTIONS_MAIN_MENU : Array[String] = ["Play","Wiki", "Exit"]
 func _ready() -> void:
 	generate_wiki_list()
 	generate_character_select_list()
+	generate_stats()
 	rerender()
+
+func generate_stats():
+	var stats = SaveDirector.get_stats()
+	if stats != null:
+		return
+	stats = {}
+	stats.set("starting_version", ProjectSettings.get_setting("application/config/version"))
+	stats.set("starting_time", Time.get_datetime_string_from_system(true, true))
+	stats.set("global_seed", randi() as int)
+	SaveDirector.save_stats(stats)
 
 func generate_wiki_list():
 	optionsWiki = []
@@ -31,26 +43,36 @@ func generate_wiki_list():
 	
 func generate_character_select_list():
 	optionsCharacterSelect.clear()
+	optionsCharacterSelectFiles.clear()
 	optionsCharacterSelect.append("Create A Character")
 	for file in SaveDirector.get_character_files():
 		if file.ends_with(".json"):
-			var parsed = SaveDirector.get_character(file)
+			var parsed = SaveDirector.get_character(file.get_basename())
 			if parsed is Dictionary:
+				optionsCharacterSelectFiles.append(file.get_basename())
 				optionsCharacterSelect.append(str(parsed.get("name", file.get_basename())))
 	optionsCharacterSelect.append("Back")
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("Scroll Down"):
 		currentScroll += 1
+		AudioDirector.playSound(AudioDirector.SoundType.scroll)
 		rerender()
 	elif event.is_action_pressed("Scroll Up"):
+		var temp = currentScroll
 		currentScroll = max(currentScroll - 1,0)
+		if temp != currentScroll:
+			AudioDirector.playSound(AudioDirector.SoundType.scroll)
 		rerender()
 	elif event.is_action_pressed("Up"):
+		var temp = selected
 		selected = max(selected - 1, 0)
+		if temp != selected:
+			AudioDirector.playSound(AudioDirector.SoundType.hover)
 		currentScroll = 0
 		rerender()
 	elif event.is_action_pressed("Down"):
+		var temp = selected
 		match(currentMenu):
 			Menu.main_menu:
 				selected = min(selected + 1, OPTIONS_MAIN_MENU.size() - 1)
@@ -58,6 +80,8 @@ func _input(event: InputEvent) -> void:
 				selected = min(selected + 1, optionsWiki.size() - 1)
 			Menu.character_select:
 				selected = min(selected + 1, optionsCharacterSelect.size() - 1)
+		if temp != selected:
+			AudioDirector.playSound(AudioDirector.SoundType.hover)
 		currentScroll = 0
 		rerender()
 	elif event.is_action_pressed("Action"):
@@ -81,14 +105,25 @@ func _input(event: InputEvent) -> void:
 					"Back":
 						setMenu(Menu.main_menu)
 					_:
+						var node : Game_Director = Game_Director.new()
+						add_child(node)
+						node.playerFileName = optionsCharacterSelectFiles[selected-1]
 						setMenu(Menu.load_world)
-						
-
+						await get_tree().process_frame
+						if node.startGame():
+							node.reparent(get_tree().root)
+							get_tree().current_scene = node
+							queue_free()
+						else:
+							node.queue_free()
+							setMenu(Menu.main_menu)
+					
 func setMenu(menu: Menu) -> void:
 	currentMenu = menu
 	currentScroll = 0
 	selected = 0
 	rerender()
+	AudioDirector.playSound(AudioDirector.SoundType.select)
 
 func open_character_form() -> void:
 	setMenu(Menu.create_a_character)
@@ -109,7 +144,7 @@ func open_character_form() -> void:
 	add_child(form)
 
 func on_character_submitted(data : Dictionary) -> void:
-	SaveDirector.save_character(data)
+	SaveDirector.save_new_character(data)
 	generate_character_select_list()
 	set_process_input(true)
 	setMenu(Menu.character_select)
