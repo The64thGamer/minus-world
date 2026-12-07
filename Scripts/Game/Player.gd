@@ -11,7 +11,7 @@ var velocity := Vector2.ZERO
 var maxX : int = 5
 var maxY : int = 5
 
-func _ready() -> void:
+func _ready() -> void: 
 	add_to_group("Player")
 	position.x = playerData.get("floatX")
 	position.y = playerData.get("floatY")
