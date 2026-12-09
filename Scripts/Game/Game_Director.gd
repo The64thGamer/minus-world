@@ -10,7 +10,9 @@ var camera : TermCam
 var player : Player
 var worldMeta
 var worldBin : PackedByteArray
-var tileCache := {}
+var tileCache = {}
+var paused = false
+
 
 func startGame() -> bool:
 	if playerFileName == "":
@@ -53,7 +55,7 @@ func startGame() -> bool:
 	return true
 
 func _process(delta: float) -> void:
-	if !goodToGo:
+	if !goodToGo || paused:
 		return
 	
 	renderTiles()
@@ -61,6 +63,12 @@ func _process(delta: float) -> void:
 	renderText(1, "Camera: %.2f, %.2f" % [camera.position.x, camera.position.y])
 	Terminal.set_cell(Terminal.buffer_width / 2, Terminal.buffer_height / 2, "@", Color.YELLOW)
 	Terminal.render()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("Pause"):
+		paused = !paused
+	if event.is_action_pressed("Screenshot"):
+		Terminal.screenshot()
 
 func renderText(row: int, text: String):
 	for i in text.length():

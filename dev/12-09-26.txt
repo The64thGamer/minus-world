@@ -3,3 +3,7 @@ Ok making progress! Slow progress I'm still just kinda chillin, but now tiles ar
 Tiles have been upgraded to be 10x5 cells. There was no point in enforcing 2-cell wide configurations (in the Rust version) when that was wasted resolution I could implement into sprites and tiles. There were complications however with 2-width cells on the border and when being overwritten by a 1-width cell, but thankfully AI shit out that fix cause that's the sort of absolute nonsense that makes me drop projects lol (maybe it wouldn't have been that bad but this renderer is not in the best spot to be a helpful debugger)
 
 Because the project is so young I'm trying to find things that satisfy me and keep motivation high. Seeing colors and tiles is great, but I think the next thing I have to add is breaking and placing tiles, ignoring all the inventory mechanics and just making something that lets me have agency in the game. After that would need to be collision so there's now restrictions. I think a prototype for me lives and dies based on how fast I can make it to a 'playing' state.
+
+A bit later, just added a new webpage: sudotrans--pony.dev/Blog/minus-world for the game! I had to set a pause feature up so I can copy "screenshots" of the game as text, and the webpage can render it just fine! Very cool.
+
+More later, set up actual screenshots by pressing P! Saves a .txt for convenience and a .html for color, woo!

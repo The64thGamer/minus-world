@@ -1,6 +1,7 @@
 extends Node
 
 const SAVES_DIR := "user://My Precious Save Data/"
+const SCREENSHOTS_DIR := "user://Screenshots/"
 const CHARACTERS := "characters/"
 const WORLD := "world/"
 const STATS := "stats.json"
@@ -10,12 +11,23 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVES_DIR)
 	DirAccess.make_dir_recursive_absolute(SAVES_DIR+CHARACTERS)
 	DirAccess.make_dir_recursive_absolute(SAVES_DIR+WORLD)
+	DirAccess.make_dir_recursive_absolute(SCREENSHOTS_DIR)
 
 func random_string(length : int) -> String:
 	var result := ""
 	for i in length:
 		result += ID_CHARS[randi() % ID_CHARS.length()]
 	return result
+
+func save_screenshot(txt: String, html: String):
+	DisplayServer.clipboard_set(txt)
+	var stamp = Time.get_datetime_string_from_system().replace(":", "-")
+	var txtFile := FileAccess.open(SCREENSHOTS_DIR + "/" + stamp + ".txt", FileAccess.WRITE)
+	txtFile.store_string(txt)
+	txtFile.close()
+	var htmlFile := FileAccess.open(SCREENSHOTS_DIR + "/" + stamp + ".html", FileAccess.WRITE)
+	htmlFile.store_string(html)
+	htmlFile.close()
 
 func save_stats(data : Dictionary) -> void:
 	var file = FileAccess.open(SAVES_DIR + STATS, FileAccess.WRITE)

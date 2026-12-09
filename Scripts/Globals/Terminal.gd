@@ -347,3 +347,91 @@ func relaunch_in_terminal() -> bool:
 		return true
 	get_window().mode = Window.MODE_MINIMIZED
 	return true
+
+func ansi256(n: int) -> String:
+	if n < 16:
+		var base := ["000000","cd0000","00cd00","cdcd00","0000ee","cd00cd","00cdcd","e5e5e5","7f7f7f","ff0000","00ff00","ffff00","5c5cff","ff00ff","00ffff","ffffff"]
+		return base[n]
+	if n >= 232:
+		var g := 8 + (n - 232) * 10
+		return Color8(g, g, g).to_html(false)
+	n -= 16
+	var steps := [0, 95, 135, 175, 215, 255]
+	return Color8(steps[n / 36], steps[(n / 6) % 6], steps[n % 6]).to_html(false)
+
+func parse_sgr(params: String, color: String) -> String:
+	if params == "":
+		return "ffffff"
+	var p := params.split(";")
+	var i := 0
+	while i < p.size():
+		var n := int(p[i])
+		if n == 0 or n == 39:
+			color = "ffffff"
+		elif n == 38 and i + 1 < p.size():
+			if p[i + 1] == "2" and i + 4 < p.size():
+				color = Color8(int(p[i + 2]), int(p[i + 3]), int(p[i + 4])).to_html(false)
+				i += 4
+			elif p[i + 1] == "5" and i + 2 < p.size():
+				color = ansi256(int(p[i + 2]))
+				i += 2
+		elif n >= 30 and n <= 37:
+			color = ansi256(n - 30)
+		elif n >= 90 and n <= 97:
+			color = ansi256(n - 90 + 8)
+		i += 1
+	return color
+
+func screenshot():
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
+	var txt := PackedStringArray()
+	var html := PackedStringArray()
+	for row in prev_rows:
+		var line := ""
+		var color := "ffffff"
+		var spanColor := ""
+		var i := 0
+		while i < row.length():
+			var ch := row[i]
+			if ch == "\u001b":
+				var j := i + 1
+				if j < row.length() and row[j] == "[":
+					j += 1
+					var params := ""
+					while j < row.length() and not (row.unicode_at(j) >= 64 and row.unicode_at(j) <= 126):
+						params += row[j]
+						j += 1
+					if j < row.length() and row[j] == "m":
+						color = parse_sgr(params, color)
+					i = j + 1
+				else:
+					i += 1
+				continue
+			line += ch
+			if color != spanColor:
+				if spanColor != "":
+					html.append("</span>")
+				html.append("<span style=\"color:#" + color + "\">")
+				spanColor = color
+			if ch == "&":
+				html.append("&amp;")
+			elif ch == "<":
+				html.append("&lt;")
+			elif ch == ">":
+				html.append("&gt;")
+			elif isWide(ch):
+				html.append("<span class=\"w\">" + ch + "</span>")
+			else:
+				html.append(ch)
+			i += 1
+		if spanColor != "":
+			html.append("</span>")
+		html.append("\n")
+		txt.append(line)
+	var head := "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>body{background:#111;margin:0;padding:8px}pre{font-family:'Sarasa Mono SC','Noto Sans Mono CJK SC','MS Gothic',monospace;font-size:14px;line-height:1.2;white-space:pre;font-variant-ligatures:none;font-kerning:none;color:#ddd;margin:0}.w{display:inline-block;width:2ch;text-align:center;overflow:hidden}</style></head><body><pre>"
+	SaveDirector.save_screenshot("\n".join(txt),head + "".join(html) + "</pre></body></html>")
+
+
+func isWide(ch: String) -> bool:
+	var c := ch.unicode_at(0)
+	return (c >= 0x1100 && c <= 0x115F) || (c >= 0x2E80 && c <= 0xA4CF) || (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE6F) || (c >= 0xFF00 && c <= 0xFF60) || (c >= 0xFFE0 && c <= 0xFFE6)
