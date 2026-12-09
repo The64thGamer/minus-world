@@ -104,12 +104,21 @@ func reset_buffer() -> void:
 	term_buffer.fill(" ")
 
 func set_cell(x: int, y: int, ch: String, color := Color.WHITE) -> void:
-	if ch.is_empty() or x < 0 or y < 0 or x >= buffer_width or y >= buffer_height:
+	if x < 0 or y < 0 or x >= buffer_width or y >= buffer_height:
 		return
+	var i := y * buffer_width + x
+	if ch.is_empty():
+		term_buffer[i] = ""
+		return
+	if term_buffer[i] == "":
+		if x > 0:
+			term_buffer[i - 1] = " "
+	elif x + 1 < buffer_width and term_buffer[i + 1] == "":
+		term_buffer[i + 1] = " "
 	var cell := ch.left(1)
 	if color != Color.WHITE:
 		cell += color.to_html(false)
-	term_buffer[y * buffer_width + x] = cell
+	term_buffer[i] = cell
 
 func get_char(x: int, y: int) -> String:
 	if x < 0 or y < 0 or x >= buffer_width or y >= buffer_height:

@@ -3,20 +3,20 @@
   "hardness": 1,
   "frames": [
 	{
-	  "glyphs": [
-		"～沙沙沙沙",
-		"沙沙沙～～",
-		"沙～～沙～",
-		"～沙～～沙",
-        "～～沙沙沙"
-		],
+	 "glyphs": [
+  "~ 沙沙沙沙",
+  "沙沙沙~ ~ ",
+  "沙~ ~ 沙~ ",
+  "~ 沙~ ~ 沙",
+  "~ ~ 沙沙沙"
+],
 	  "colors": [
-		"33..3",
-		"3.333",
-		"3333.",
-		"33.33",
-        "3.3.."
-		]
+		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3"],
+		["#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3"],
+		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0"],
+		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#f2ead3","#f2ead3"],
+		["#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#cfc3a0","#cfc3a0"]
+	  ]
 	}
   ]
 }

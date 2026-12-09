@@ -34,7 +34,7 @@ func generate_terrain(width:int, height:int, noise_seed:int) -> PackedByteArray:
 	for ty in height:
 		for tx in width:
 			var value = noise.get_noise_2d(tx, ty)
-			var tile = 1 if value > 0.0 else 0
+			var tile = clampi(int((value * 1.5 * 0.5 + 0.5) * 6.0), 0, 5)
 
 			buffer.put_u16(tile) # tile index
 			buffer.put_u8(0)     # state

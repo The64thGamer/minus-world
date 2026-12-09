@@ -14,7 +14,7 @@ config/name="minus world"
 config/version="0.1"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://kj6ynekf1wpn"
 
 [autoload]
 
