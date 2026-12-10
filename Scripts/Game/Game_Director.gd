@@ -3,6 +3,7 @@ class_name Game_Director
 
 const TILE_SIZE := Vector2i(10, 5)
 const TILE_BYTES := 6
+const MACRO_ZOOM := 0.4
 
 var playerFileName :String
 var goodToGo = false
@@ -73,7 +74,24 @@ func _unhandled_input(event: InputEvent) -> void:
 func renderText(row: int, text: String):
 	for i in text.length():
 		Terminal.set_cell(i, row, text[i])
-	
+
+func loadSprite(face:Dictionary, flipped:bool) -> Array:
+	var points := []
+	var colors : Array = face.get("colors", [])
+	var glyphs : Array = face.get("glyphs", [])
+	for y in mini(glyphs.size(), TILE_SIZE.y):
+		var x := 0
+		for ch in glyphs[y]:
+			var size := 2 if ch.unicode_at(0) >= 0x2E80 else 1
+			if ch != " " && x + size <= TILE_SIZE.x:
+				var color := Color.WHITE
+				if y < colors.size() && x < colors[y].size():
+					color = Color.from_string(str(colors[y][x]), Color.WHITE)
+				var column := TILE_SIZE.x - x - size if flipped else x
+				var offset := Vector2(column + 0.5, y + 0.5) / Vector2(TILE_SIZE) - Vector2(0.5, 0.5)
+				points.append([offset, ch, color, size == 2])
+			x += size
+	return points
 func getTile(id:int) -> Dictionary:
 	if tileCache.has(id):
 		return tileCache[id]
@@ -81,60 +99,128 @@ func getTile(id:int) -> Dictionary:
 	var path := "res://assets/tiles/%d.json" % id
 	if FileAccess.file_exists(path):
 		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Dictionary && data.has("frames") && data["frames"].size() > 0:
-			var frame = data["frames"][0]
-			var colors := []
-			for row in frame.get("colors", []):
-				var rowColors := []
-				for c in row:
-					rowColors.append(Color.from_string(str(c), Color.WHITE))
-				colors.append(rowColors)
-			var cells := []
-			for row in frame["glyphs"]:
-				var rowCells := []
-				for ch in row:
-					rowCells.append(ch)
-					if ch.unicode_at(0) >= 0x2E80:
-						rowCells.append("")
-				cells.append(rowCells)
-			tile = {"glyphs": cells, "colors": colors}
+		if data is Dictionary && data.has("front") && data.has("side"):
+			var faces := []
+			for flipped in [false, true]:
+				for face in ["front", "side"]:
+					faces.append(loadSprite(data[face], flipped))
+			var glyph : String = data.get("macro_glyph", " ")
+			var color := Color.from_string(str(data.get("macro_color", "")), Color.WHITE)
+			var macro := [[Vector2.ZERO, glyph, color, glyph.unicode_at(0) >= 0x2E80]]
+			tile = {"faces": faces, "macro": macro}
 	tileCache[id] = tile
 	return tile
 
 func renderTiles():
+	if camera.zoom <= MACRO_ZOOM:
+		renderMacro()
+		return
 	var width := int(worldMeta["width"])
 	var height := int(worldMeta["height"])
 	var screen := Vector2i(Terminal.buffer_width, Terminal.buffer_height)
-	var origin := Vector2i((camera.position * Vector2(TILE_SIZE)).floor()) - screen / 2
+	var half := Vector2(screen / 2)
+	var tileCells := Vector2(TILE_SIZE) * camera.zoom
+	var view := (camera.position.rotated(-camera.rotation) * tileCells).floor() / tileCells
+	var quadrant := roundi(camera.rotation / (PI / 2.0))
+	var residual := angle_difference(quadrant * PI / 2.0, camera.rotation)
+	var face := posmod(quadrant, 4)
+	var reach := ceili((Vector2(screen) / 2.0 / tileCells).length()) + 1
+	var center := Vector2i(camera.position.floor())
+	
+	var points := []
+	points.resize(screen.x * screen.y)
+	var best := PackedFloat32Array()
+	best.resize(screen.x * screen.y)
+	best.fill(INF)
+	
+	for ty in range(maxi(0, center.y - reach), mini(height, center.y + reach + 1)):
+		for tx in range(maxi(0, center.x - reach), mini(width, center.x + reach + 1)):
+			var rel := (Vector2(tx, ty) + Vector2(0.5, 0.5)).rotated(-camera.rotation) - view
+			var tilePos := (rel * tileCells).abs()
+			if tilePos.x > half.x + tileCells.x || tilePos.y > half.y + tileCells.y:
+				continue
+			var tile := getTile(worldBin.decode_u16((ty * width + tx) * TILE_BYTES))
+			if tile.is_empty():
+				continue
+			var layer : Array = tile["faces"][face]
+			for point in layer:
+				if point[1] == " ":
+					continue
+				var offset : Vector2 = point[0]
+				var pos := half + (rel + offset.rotated(-residual)) * tileCells
+				var cell := Vector2i((pos + Vector2(0.01, 0.01)).floor())
+				if cell.x < 0 || cell.y < 0 || cell.x >= screen.x || cell.y >= screen.y:
+					continue
+				var index := cell.y * screen.x + cell.x
+				var dist := ((pos - Vector2(cell) - Vector2(0.5, 0.5)) * Vector2(1, 2)).length_squared()
+				if dist < best[index]:
+					best[index] = dist
+					points[index] = point
 	
 	for sy in screen.y:
-		var wy := origin.y + sy
-		var ty := floori(float(wy) / TILE_SIZE.y)
-		var ly := posmod(wy, TILE_SIZE.y)
-		for sx in screen.x:
-			var wx := origin.x + sx
-			var tx := floori(float(wx) / TILE_SIZE.x)
-			var ch := " "
-			var color := Color.WHITE
-			if ty >= 0 && ty < height && tx >= 0 && tx < width:
-				var tile := getTile(worldBin.decode_u16((ty * width + tx) * TILE_BYTES))
-				if !tile.is_empty():
-					var lx := posmod(wx, TILE_SIZE.x)
-					var glyphs : Array = tile["glyphs"]
-					var row : Array = glyphs[ly] if ly < glyphs.size() else []
-					if lx < row.size():
-						var cell : String = row[lx]
-						if cell == "":
-							ch = " " if sx == 0 else ""
-						elif sx == screen.x - 1 && lx + 1 < row.size() && row[lx + 1] == "":
-							ch = " "
-						else:
-							ch = cell
-							var colors : Array = tile["colors"]
-							if ly < colors.size() && lx < colors[ly].size():
-								color = colors[ly][lx]
-			Terminal.set_cell(sx, sy, ch, color)
-
+		var sx := 0
+		while sx < screen.x:
+			var point = points[sy * screen.x + sx]
+			if point == null || (point[3] && sx == screen.x - 1):
+				Terminal.set_cell(sx, sy, " ", Color.WHITE)
+			else:
+				Terminal.set_cell(sx, sy, point[1], point[2])
+				if point[3]:
+					sx += 1
+					Terminal.set_cell(sx, sy, "", point[2])
+			sx += 1
+func renderMacro():
+	var width := int(worldMeta["width"])
+	var height := int(worldMeta["height"])
+	var screen := Vector2i(Terminal.buffer_width, Terminal.buffer_height)
+	var tileCells := Vector2(TILE_SIZE) * camera.zoom
+	var view := (camera.position.rotated(-camera.rotation) * tileCells).floor() / tileCells
+	var stepX := Vector2.RIGHT.rotated(-camera.rotation) * tileCells
+	var stepY := Vector2.DOWN.rotated(-camera.rotation) * tileCells
+	var origin := Vector2(screen / 2) - view * tileCells + (stepX + stepY) / 2.0 + Vector2(0.01, 0.01)
+	
+	var halfTiles := Vector2(screen) / 2.0 / tileCells
+	var c := absf(cos(camera.rotation))
+	var s := absf(sin(camera.rotation))
+	var extent := Vector2(c * halfTiles.x + s * halfTiles.y, s * halfTiles.x + c * halfTiles.y) + Vector2(2, 2)
+	var limit := Vector2i(width, height)
+	var skip := maxi(1, floori(1.0 / tileCells.x))
+	var first := Vector2i((camera.position - extent).floor()).clamp(Vector2i.ZERO, limit) / skip * skip
+	var last := Vector2i((camera.position + extent).ceil()).clamp(Vector2i.ZERO, limit)
+	
+	var ids := PackedInt32Array()
+	ids.resize(screen.x * screen.y)
+	ids.fill(-1)
+	
+	for ty in range(first.y, last.y, skip):
+		var pos := origin + stepX * first.x + stepY * ty
+		var byte := (ty * width + first.x) * TILE_BYTES
+		for tx in range(first.x, last.x, skip):
+			var x := floori(pos.x)
+			var y := floori(pos.y)
+			if x >= 0 && y >= 0 && x < screen.x && y < screen.y:
+				ids[y * screen.x + x] = worldBin.decode_u16(byte)
+			pos += stepX * skip
+			byte += TILE_BYTES * skip
+	
+	for sy in screen.y:
+		var sx := 0
+		while sx < screen.x:
+			var id := ids[sy * screen.x + sx]
+			var tile := getTile(id) if id >= 0 else {}
+			if tile.is_empty():
+				Terminal.set_cell(sx, sy, " ", Color.WHITE)
+			else:
+				var point : Array = tile["macro"][0]
+				if point[3] && sx == screen.x - 1:
+					Terminal.set_cell(sx, sy, " ", Color.WHITE)
+				else:
+					Terminal.set_cell(sx, sy, point[1], point[2])
+					if point[3]:
+						sx += 1
+						Terminal.set_cell(sx, sy, "", point[2])
+			sx += 1
+		
 func generatePlayerPosition(data:Dictionary):
 	data.set("posX",randi_range(-500,500))
 	data.set("posY",randi_range(-500,500))

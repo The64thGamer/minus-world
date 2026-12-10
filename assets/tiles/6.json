@@ -1,0 +1,38 @@
+{
+	"name": "Hole",
+	"hardness": 1,
+	"macro_glyph": "水",
+	"macro_color": "#40ACFF",
+	"front": {
+	  "glyphs": [
+		"⼊⼊⼊水_/",
+		"⼊⼊⼊⼊⼊",
+		"_/水_⼊⼊_",
+		"⼊⼊⼊⼊⼊",
+        "⼊⼊_/⼊⼊"
+	  ],
+	  "colors": [
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#0073D1", "#0073D1", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#0073D1", "#0073D1", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#0073D1", "#0073D1", "#0073D1", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"]
+	  ]
+	},
+	"side": {
+	  "glyphs": [
+		"⼊⼊⼊水_/",
+		"⼊⼊⼊⼊⼊",
+		"_/水_⼊⼊_",
+		"⼊⼊⼊⼊⼊",
+        "⼊⼊_/⼊⼊"
+	  ],
+	  "colors": [
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#0073D1", "#0073D1", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#0073D1", "#0073D1", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"],
+		["#40ACFF", "#40ACFF", "#40ACFF", "#0073D1", "#0073D1", "#0073D1", "#40ACFF", "#40ACFF", "#40ACFF", "#40ACFF"]
+	  ]
+	},
+  }

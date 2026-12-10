@@ -1,22 +1,38 @@
 {
-  "name": "White Sand",
-  "hardness": 1,
-  "frames": [
-	{
-	 "glyphs": [
-  "~ 沙沙沙沙",
-  "沙沙沙~ ~ ",
-  "沙~ ~ 沙~ ",
-  "~ 沙~ ~ 沙",
-  "~ ~ 沙沙沙"
-],
+	"name": "White Sand",
+	"hardness": 1,
+	"macro_glyph": "沙",
+	"macro_color": "#f2ead3",
+	"front": {
+	  "glyphs": [
+		"~ 沙沙沙沙",
+		"沙沙沙~ ~ ",
+		"沙~ ~ 沙~ ",
+		"~ 沙~ ~ 沙",
+	    "~ ~ 沙沙沙"
+	  ],
 	  "colors": [
-		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3"],
-		["#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3"],
-		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0"],
-		["#f2ead3","#f2ead3","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#f2ead3","#f2ead3"],
-		["#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#f2ead3","#f2ead3","#cfc3a0","#cfc3a0","#cfc3a0","#cfc3a0"]
+		["#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3"],
+		["#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3"],
+		["#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0"],
+		["#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3"],
+		["#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#cfc3a0", "#cfc3a0"]
+	  ]
+	},
+	"side": {
+	  "glyphs": [
+		"~ ~ 沙沙~ ",
+		"~ 沙~ 沙沙",
+		"沙~ ~ 沙沙",
+		"沙~ 沙~ 沙",
+	    "沙沙~ ~ 沙"
+	  ],
+	  "colors": [
+		["#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3"],
+		["#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3"],
+		["#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0"],
+		["#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0"],
+		["#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#cfc3a0", "#cfc3a0", "#f2ead3", "#f2ead3", "#f2ead3", "#f2ead3"]
 	  ]
 	}
-  ]
 }

@@ -1,22 +1,38 @@
 {
-  "name": "Rock Edge (Left)",
-  "hardness": 1,
-  "frames": [
-	{
+	"name": "Rock Edge (Left)",
+	"hardness": 1,
+	"macro_glyph": "[",
+	"macro_color": "8a8a8a",
+	"front": {
 	  "glyphs": [
-  "厂        ",
-  "厂| .     ",
-  "厂/       ",
-  "厂]       ",
-  "厂  .     "
-],
+		"厂        ",
+		"厂| .     ",
+		"厂/       ",
+		"厂]       ",
+        "厂  .     "
+	  ],
 	  "colors": [
-		["#c8c8c8","#c8c8c8","#c8c8c8","#c8c8c8","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a"],
-		["#c8c8c8","#c8c8c8","#c8c8c8","#c8c8c8","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a"],
-		["#8a8a8a","#8a8a8a","#c8c8c8","#c8c8c8","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a"],
-		["#8a8a8a","#8a8a8a","#c8c8c8","#c8c8c8","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a"],
-		["#8a8a8a","#8a8a8a","#c8c8c8","#c8c8c8","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a","#8a8a8a"]
+		["#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#8a8a8a", "#8a8a8a", "#c8c8c8", "#c8c8c8", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#8a8a8a", "#8a8a8a", "#c8c8c8", "#c8c8c8", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#8a8a8a", "#8a8a8a", "#c8c8c8", "#c8c8c8", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"]
+	  ]
+	},
+	"side": {
+	  "glyphs": [
+		"厂厂厂厂厂",
+		"  _ \\ _   ",
+		".     .   ",
+		"          ",
+        "          "
+	  ],
+	  "colors": [
+		["#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8"],
+		["#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8", "#c8c8c8"],
+		["#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"],
+		["#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a", "#8a8a8a"]
 	  ]
 	}
-  ]
-}
+  }

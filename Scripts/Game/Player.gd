@@ -7,6 +7,7 @@ var speed : float = 5.0
 var acceleration : float = 40.0
 var deceleration : float = 60.0
 var velocity := Vector2.ZERO
+var cameraUp := Vector2.UP 
 
 var maxX : int = 5
 var maxY : int = 5
@@ -19,7 +20,8 @@ func _ready() -> void:
 	velocity.y = playerData.get("velocityY")
 
 func _process(delta : float) -> void:
-	var direction := Input.get_vector("Left", "Right", "Up", "Down")
+	var input := Input.get_vector("Left", "Right", "Up", "Down")
+	var direction := input.rotated(Vector2.UP.angle_to(cameraUp))
 	var rate := acceleration if direction != Vector2.ZERO else deceleration
 	velocity = velocity.move_toward(direction * speed, rate * delta)
 	position += velocity * delta
