@@ -1,0 +1,6 @@
+Ideas on food and lives:
+	1. Changed my earlier opinion, players should have permadeath. Players also won't have passive health regen.
+	2. I'd plan to make lots of ways to farm and obtain different foods, but to avoid people optimizing out the fun, you would have a tracker of the most recent X amount of food eaten, and food would lose its regen pretty fast with continuous use, to the point of not being consumable.
+	3. This would be tracked by if X amount of food is in the list, and it would be a pretty long list, enough that you couldn't just spam some easy to make food to reset a prior good food. Maybe you would get sick of a food proportional to the hearts it gave.
+	4. This still lets new players, who have an empty list, not worry about it just yet, but pretty soon they'd either need to stay safer, or begin farming lots and lots of things. Maybe there would be an extra buff when the list contained X amount of varieties of foods, like way larger than a player still trying to optimize it out.
+	5. Hearts would be expandable over time, I don't think there'd be any extra lives in the system. I'd prefer the start of the game to actually be really easy to die in (like first uhhh 20 minutes?), but there's a bit of a curve where you earn enough hearts to do well, and getting the last remaining hearts would be tricky.

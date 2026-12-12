@@ -13,7 +13,14 @@ var worldMeta
 var worldBin : PackedByteArray
 var tileCache = {}
 var paused = false
+static var entities : Array[Skelentity] = []
 
+static func addEntity(entity: Skelentity) -> void:
+	if !entities.has(entity):
+		entities.append(entity)
+
+static func removeEntity(entity: Skelentity) -> void:
+	entities.erase(entity)
 
 func startGame() -> bool:
 	if playerFileName == "":
@@ -59,10 +66,11 @@ func _process(delta: float) -> void:
 	if !goodToGo || paused:
 		return
 	
+	player.run(delta)
+	camera.run(delta)
 	renderTiles()
-	renderText(0, "Player: %.2f, %.2f" % [player.position.x, player.position.y])
-	renderText(1, "Camera: %.2f, %.2f" % [camera.position.x, camera.position.y])
-	Terminal.set_cell(Terminal.buffer_width / 2, Terminal.buffer_height / 2, "@", Color.YELLOW)
+	renderEntities()
+	renderText(0, "FPS: %d" % Engine.get_frames_per_second())
 	Terminal.render()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,6 +82,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func renderText(row: int, text: String):
 	for i in text.length():
 		Terminal.set_cell(i, row, text[i])
+
+func renderEntities():
+	entities.sort_custom(func(a, b): return a.global_position.rotated(-camera.rotation).y < b.global_position.rotated(-camera.rotation).y)
+	for entity in entities:
+		entity.render(camera)
 
 func loadSprite(face:Dictionary, flipped:bool) -> Array:
 	var points := []
@@ -169,6 +182,7 @@ func renderTiles():
 					sx += 1
 					Terminal.set_cell(sx, sy, "", point[2])
 			sx += 1
+			
 func renderMacro():
 	var width := int(worldMeta["width"])
 	var height := int(worldMeta["height"])

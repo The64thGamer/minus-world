@@ -1,6 +1,6 @@
 extends AudioStreamPlayer
 
-enum SoundType{
+enum SoundType {
 	hover,
 	select,
 	scroll
@@ -13,6 +13,7 @@ const SOUNDS : Dictionary = {
 }
 
 const MAX_SOUNDS : int = 16
+const VOLUME_DB : float = -8.0 
 
 func _ready() -> void:
 	var polyphonic := AudioStreamPolyphonic.new()
@@ -22,4 +23,4 @@ func _ready() -> void:
 
 func playSound(clip : SoundType) -> void:
 	var playback := get_stream_playback() as AudioStreamPlaybackPolyphonic
-	playback.play_stream(SOUNDS[clip])
+	playback.play_stream(SOUNDS[clip], 0.0, VOLUME_DB)

@@ -17,3 +17,5 @@ I'd plan both sides to have equal interest and gatekept items/features. Its usef
 Anyways, I also got a plan for entity rendering! I was originally gonna do sprites made of glyphs, but instead I'm gonna make skeletons where each bone point can be assigned a glyph, and if desired, the length of the bone will be filled with glyphs too!
 
 The camera is also planned to be rotatable to the 4 cardinal directions. This does mean tiles need to be given a perpendicular texture that's 5x10 instead of 10x5, but otherwise the other two can take that sprite and flip it. I plan to have the renderer actually let the camera rotate at any angle so I can make an animation when snapping to the cardinal directions. Maybe a zoom feature too! This would make debugging incredibly useful.
+
+More more later, woo got zooming and rotation done, and got them working well even with large maps! Oh this makes viewing whats going on much better I LOVE this.

@@ -1,7 +1,7 @@
 {
 	"name": "Bricks",
 	"hardness": 1,
-	"macro_glyph": "砖",
+	"macro_glyph": ":",
 	"macro_color": "#b5523b",
 	"front": {
 	  "glyphs": [

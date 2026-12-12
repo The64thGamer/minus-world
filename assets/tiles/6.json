@@ -1,7 +1,7 @@
 {
 	"name": "Hole",
 	"hardness": 1,
-	"macro_glyph": "水",
+	"macro_glyph": "⼊",
 	"macro_color": "#40ACFF",
 	"front": {
 	  "glyphs": [

@@ -1,6 +1,6 @@
 extends Node
-const EDGE_PERCENT := 0.15
-const RIVER_WIDTH := 0.08
+const EDGE_PERCENT := 0.20
+const RIVER_WIDTH := 0.1
 
 #Tile = 2 Bytes for tile index, 
 #		1 Byte for state
