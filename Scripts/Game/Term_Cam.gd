@@ -5,7 +5,6 @@ const ROTATION_STEP := PI / 2.0
 const SNAP_THRESHOLD := 0.1
 const ROTATION_SPEED := 10.0
 const ZOOM_SNAP_PERCENT := 0.01
-const PLAYER_OFFSET = 0.8
 const ZOOM_LEVELS: Array[float] = [.001,.01,.4,1.0,3.0,10.0,50.0,100.0]
 const ZOOM_SPEED := 10.0
 
@@ -66,7 +65,7 @@ func run(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("Player") as Player
 		if player == null:
 			return
-	global_position = player.global_position + Vector2.UP.rotated(global_rotation) * PLAYER_OFFSET
+	global_position = player.global_position + Vector2.UP.rotated(global_rotation) * player.PLAYER_CENTER_OFFSET
 	player.cameraUp = Vector2.UP.rotated(global_rotation)
 
 

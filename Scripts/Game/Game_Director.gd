@@ -6,6 +6,7 @@ const TILE_BYTES := 6
 const MACRO_ZOOM := 0.4
 
 var playerFileName :String
+var worldFilename :String
 var goodToGo = false
 var camera : TermCam
 var player : Player
@@ -32,17 +33,17 @@ func startGame() -> bool:
 		generatePlayerPosition(playerData)
 		playerData = SaveDirector.get_character(playerFileName)
 	
-	var filename = str(playerData.get("posX") as int)+"_"+str(playerData.get("posY") as int)+"_"+str(playerData.get("posZ") as int)+"_"+str(playerData.get("posW") as int)
-	worldMeta = SaveDirector.get_world(filename)
-	
+	worldFilename = str(playerData.get("posX") as int)+"_"+str(playerData.get("posY") as int)+"_"+str(playerData.get("posZ") as int)+"_"+str(playerData.get("posW") as int)
+	worldMeta = SaveDirector.get_world(worldFilename)
+
 	if worldMeta == null:
-		print(filename)
+		print(worldFilename)
 		WorldGenerator.create_world(playerData.get("posX") as int,playerData.get("posY") as int,playerData.get("posZ") as int,playerData.get("posW") as int)
-		worldMeta = SaveDirector.get_world(filename)
+		worldMeta = SaveDirector.get_world(worldFilename)
 		if worldMeta == null:
 			return false
 	
-	worldBin = SaveDirector.get_world_bin(filename)
+	worldBin = SaveDirector.get_world_bin(worldFilename)
 	if worldBin.size() != int(worldMeta["width"]) * int(worldMeta["height"]) * TILE_BYTES:
 		return false
 	
@@ -53,6 +54,7 @@ func startGame() -> bool:
 	camera = TermCam.new()
 	add_child(camera)
 	player = Player.new()
+	player.gameDirector = self
 	player.maxX = worldMeta.get("width")
 	player.maxY = worldMeta.get("height")
 	player.playerData = playerData
@@ -70,12 +72,14 @@ func _process(delta: float) -> void:
 	camera.run(delta)
 	renderTiles()
 	renderEntities()
+	player.renderHealth()
 	renderText(0, "FPS: %d" % Engine.get_frames_per_second())
 	Terminal.render()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("Pause"):
 		paused = !paused
+		get_tree().quit()
 	if event.is_action_pressed("Screenshot"):
 		Terminal.screenshot()
 
@@ -105,6 +109,7 @@ func loadSprite(face:Dictionary, flipped:bool) -> Array:
 				points.append([offset, ch, color, size == 2])
 			x += size
 	return points
+	
 func getTile(id:int) -> Dictionary:
 	if tileCache.has(id):
 		return tileCache[id]
@@ -250,3 +255,17 @@ func generatePlayerFloats(data:Dictionary):
 	data.set("floatY",randf_range(height / 10 * 4,height / 10 * 6))
 	SaveDirector.save_character(data,playerFileName)
 	return
+
+func mineTile(x: int, y: int):
+	var width := int(worldMeta["width"])
+	var height := int(worldMeta["height"])
+	if x < 0 || y < 0 || x >= width || y >= height:
+		return
+	worldBin.encode_u16((y * width + x) * TILE_BYTES, 6)
+	AudioDirector.playSound(AudioDirector.SoundType.mine)
+
+func _exit_tree() -> void:
+	save()
+
+func save():
+	SaveDirector.save_world(worldBin,worldFilename)
