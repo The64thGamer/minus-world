@@ -5,7 +5,7 @@ const ROTATION_STEP := PI / 2.0
 const SNAP_THRESHOLD := 0.1
 const ROTATION_SPEED := 10.0
 const ZOOM_SNAP_PERCENT := 0.01
-const ZOOM_LEVELS: Array[float] = [.001,.01,.4,1.0,3.0,10.0,50.0,100.0]
+const ZOOM_LEVELS: Array[float] = [.001,.01,.05,.4,1.0,3.0,10.0,50.0,100.0]
 const ZOOM_SPEED := 10.0
 
 var zoom : float = 1.0
@@ -15,7 +15,7 @@ var previous_zoom_value := 1.0
 
 var player : Player
 var target_angle : float = 0.0
-var zoom_level : int = 3
+var zoom_level : int = 4
 
 
 func _ready() -> void:

@@ -1,5 +1,6 @@
 {
   "name": "Taffy Grass",
+  "collision": "none",
   "macro_glyph": "草",
   "palette": ["#66cc44","#ff7799","#BFEB7F"],
   "fill": false,

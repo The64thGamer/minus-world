@@ -134,8 +134,6 @@ func open_character_form() -> void:
 	form.backText = "Cancel"
 	form.fields = [
 		{"type": TUI_Form.field_type.line_edit, "key": "name", "label": "Name", "value": "My Name"},
-		{"type": TUI_Form.field_type.dropdown, "key": "difficulty", "label": "Difficulty", "options": ["Easy", "Normal","Hard","Wanted"], "value": "Normal"},
-		{"type": TUI_Form.field_type.checkmark, "key": "one_life", "label": "One Life", "value": false},
 		{"type": TUI_Form.field_type.dropdown, "key": "free_hat", "label": "Free Hat!", "options": ["Nah","Clownfish Beanie", "Bucket Hat","I♥TUI Cap","Bunny Ears","Mask w/ Printed Teeth","Spiky Wig"], "value": "Nah"},
 	]
 	form.submitted.connect(on_character_submitted)

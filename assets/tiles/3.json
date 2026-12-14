@@ -1,8 +1,9 @@
 {
-  "name": "Tippy Top Grass",
-  "macro_glyph": "草",
-  "palette": ["#66cc44"],
+  "name": "Rock",
+  "collision": "full",
+  "macro_glyph": "石",
+  "palette": ["#99929C","#8D8191","ABB1BA"],
   "fill": false,
-  "glyphs": "高草...-....-....-....-....",
-  "colors": "0000000000000000000000000",
+  "glyphs": "岩石岩石岩石岩石岩石岩石岩石岩石岩石岩石岩石岩石岩",
+  "colors": "0120120120120120120120120",
 }

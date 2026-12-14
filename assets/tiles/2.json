@@ -1,5 +1,6 @@
 {
   "name": "Chest",
+  "collision": "full",
   "macro_glyph": "盒",
   "palette": ["#A66F1C","#C2872D","#F0DA1F"],
   "fill": false,

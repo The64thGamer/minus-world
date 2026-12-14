@@ -271,8 +271,6 @@ func handle_csi(params: String, final: String) -> void:
 					Input.parse_input_event(e)
 		return
 
-
-
 	var parts := params.split(";")
 	var event := 1
 	if parts.size() > 1:

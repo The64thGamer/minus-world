@@ -131,21 +131,34 @@ func loadSprite(face:Dictionary) -> Array:
 func getTile(id:int) -> Dictionary:
 	if tileCache.has(id):
 		return tileCache[id]
-	var tile := {}
+	var data := {}
 	var path := "res://assets/tiles/%d.json" % id
 	if FileAccess.file_exists(path):
-		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Dictionary && data.has("glyphs"):
-			var sprite := loadSprite(data)
-			var glyph : String = data.get("macro_glyph", " ")
-			var color := Color.WHITE
-			var palette : Array = data.get("palette", [])
-			if palette.size() > 0:
-				color = Color.from_string(str(palette[0]), Color.WHITE)
-			var macro := [[Vector2.ZERO, glyph, color, glyph.unicode_at(0) >= 0x2E80]]
-			tile = {"faces": sprite, "macro": macro}
-	tileCache[id] = tile
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			data = parsed
+	tileCache[id] = data
+	return data
+
+func getTileSprite(id:int) -> Dictionary:
+	var tile := getTile(id)
+	if tile.has("glyphs") && !tile.has("faces"):
+		var glyph : String = tile.get("macro_glyph", " ")
+		var color := Color.WHITE
+		var palette : Array = tile.get("palette", [])
+		if palette.size() > 0:
+			color = Color.from_string(str(palette[0]), Color.WHITE)
+		var macro := [[Vector2.ZERO, glyph, color, glyph.unicode_at(0) >= 0x2E80]]
+		tile.set("faces", loadSprite(tile))
+		tile.set("macro", macro)
 	return tile
+
+func isTileFull(x:int, y:int) -> bool:
+	var width := int(worldMeta["width"])
+	var height := int(worldMeta["height"])
+	if x < 0 || y < 0 || x >= width || y >= height:
+		return false
+	return getTile(worldBin.decode_u16((y * width + x) * TILE_BYTES)).get("collision", "") == "full"
 
 func renderTiles():
 	if camera.zoom <= MACRO_ZOOM:
@@ -175,8 +188,8 @@ func renderTiles():
 			var tilePos := (rel * tileCells).abs()
 			if tilePos.x > half.x + tileCells.x || tilePos.y > half.y + tileCells.y:
 				continue
-			var tile := getTile(worldBin.decode_u16((ty * width + tx) * TILE_BYTES))
-			if tile.is_empty():
+			var tile := getTileSprite(worldBin.decode_u16((ty * width + tx) * TILE_BYTES))
+			if !tile.has("faces"):
 				continue
 			var layer : Array = tile["faces"][face]
 			for point in layer:
@@ -244,8 +257,8 @@ func renderMacro():
 		var sx := 0
 		while sx < screen.x:
 			var id := ids[sy * screen.x + sx]
-			var tile := getTile(id) if id >= 0 else {}
-			if tile.is_empty():
+			var tile := getTileSprite(id) if id >= 0 else {}
+			if !tile.has("macro"):
 				Terminal.set_cell(sx, sy, " ", Color.WHITE)
 			else:
 				var point : Array = tile["macro"][0]
@@ -257,7 +270,7 @@ func renderMacro():
 						sx += 1
 						Terminal.set_cell(sx, sy, "", point[2])
 			sx += 1
-		
+			
 func generatePlayerPosition(data:Dictionary):
 	data.set("posX",randi_range(-500,500))
 	data.set("posY",randi_range(-500,500))
@@ -274,15 +287,16 @@ func generatePlayerFloats(data:Dictionary):
 	SaveDirector.save_character(data,playerFileName)
 	return
 
-func mineTile(x: int, y: int):
+func mineTile(x: int, y: int) -> bool:
 	var width := int(worldMeta["width"])
 	var height := int(worldMeta["height"])
 	if x < 0 || y < 0 || x >= width || y >= height:
-		return
+		return false
 	if worldBin.decode_u16((y * width + x) * TILE_BYTES) == 6:
-		return
+		return false
 	worldBin.encode_u16((y * width + x) * TILE_BYTES, 6)
 	AudioDirector.playSound(AudioDirector.SoundType.mine)
+	return true
 
 func _exit_tree() -> void:
 	Terminal.clear()

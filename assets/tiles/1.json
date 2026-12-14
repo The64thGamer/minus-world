@@ -1,5 +1,6 @@
 {
   "name": "Tippy Top Grass",
+  "collision": "none",
   "macro_glyph": "草",
   "palette": ["#BFEB7F","#66cc44"],
   "fill": false,

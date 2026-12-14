@@ -1,5 +1,6 @@
 {
   "name": "Hole",
+  "collision": "none",
   "macro_glyph": " ",
   "palette": ["#000000"],
   "fill": false,

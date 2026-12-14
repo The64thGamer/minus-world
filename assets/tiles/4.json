@@ -1,8 +1,9 @@
 {
-  "name": "Tippy Top Grass",
-  "macro_glyph": "草",
+  "name": "Wobble Stone",
+  "collision": "full",
+  "macro_glyph": "2",
   "palette": ["#66cc44"],
   "fill": false,
-  "glyphs": "高草...-....-....-....-....",
+  "glyphs": "OoOoOoOoOoOoOoOoOoOoOoOoO",
   "colors": "0000000000000000000000000",
 }

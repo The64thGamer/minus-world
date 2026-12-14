@@ -1,8 +1,9 @@
 {
-  "name": "Tippy Top Grass",
-  "macro_glyph": "草",
+  "name": "Test3",
+  "collision": "full",
+  "macro_glyph": "3",
   "palette": ["#66cc44"],
   "fill": false,
-  "glyphs": "高草...-....-....-....-....",
+  "glyphs": "-....-....-....-....-....",
   "colors": "0000000000000000000000000",
 }

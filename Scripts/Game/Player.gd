@@ -17,14 +17,24 @@ var health = 2
 var maxHealth = 3
 var startingNoInputTimer = 0.5
 var currentJoystick = Vector2.ZERO
+var currentState = playerState.idle
+var lastSelectedPosition : Vector2
 var cursorColorTimer = 0.0
+var stateTimer = 0.0
 
+const MINING_COOLDOWN = 1.0
+const COLLISION_EPSILON = 0.0001
 const MINING_DISTANCE = 3.0
 const PLAYER_SIZE = 1.25
 const DIRECTION_MIN_CHECK = 0.1
 const PLAYER_CENTER_OFFSET = 0.8
 const CURSOR_COLOR_LUMINANCE = 0.75
 
+enum playerState{
+	idle,
+	walking,
+	mining
+}
 enum playerDirection{
 	up,
 	down,
@@ -80,7 +90,7 @@ func renderPlayerUI(delta:float):
 	cursorColorTimer = fmod(cursorColorTimer + delta * 0.5, 1.0)
 	var color =  Color.from_ok_hsl(cursorColorTimer, 1.0, CURSOR_COLOR_LUMINANCE)
 	var cursorIcon = "+"
-	if cursorPosition().distance_to(global_position) >= MINING_DISTANCE:
+	if cursorPosition().distance_to(global_position) >= MINING_DISTANCE || currentState == playerState.mining:
 		color = Color.WHITE
 		cursorIcon = "x"
 	if Terminal.mouse_cell.x >= 0:
@@ -101,14 +111,24 @@ func run(delta : float) -> void:
 	else:
 		runInput(delta)
 	
-	var dir = currentJoystick.rotated(Vector2.UP.angle_to(cameraUp))
+	stateTimer += delta
+	
+	var dir= Vector2.ZERO
+	match(currentState):
+		playerState.mining:
+			if stateTimer >= MINING_COOLDOWN:
+				setPlayerState(playerState.idle)
+				gameDirector.mineTile(lastSelectedPosition.x, lastSelectedPosition.y)
+		_:
+			dir = currentJoystick.rotated(Vector2.UP.angle_to(cameraUp))
+	
 	var rate = acceleration if dir != Vector2.ZERO else deceleration
 	velocity = velocity.move_toward(dir * speed, rate * delta)
+	var prevPosition = position
 	position += velocity * delta
 	position.x = clamp(position.x,0,maxX)
 	position.y = clamp(position.y,0,maxY)
-	
-	
+	checkCollision(prevPosition)
 	if screenVelocity.length() > DIRECTION_MIN_CHECK:
 		var sector = int(wrapf(rad_to_deg(screenVelocity.angle()) + 45.0, 0.0, 360.0) / 90.0)
 		currentDirection = [playerDirection.right, playerDirection.down, playerDirection.left, playerDirection.up][sector]
@@ -127,6 +147,22 @@ func run(delta : float) -> void:
 	else:
 		skelentity.play("Armature|Idle",.5,1)
 	
+func checkCollision(prevPosition: Vector2):
+	var oldCell := Vector2i(prevPosition.floor())
+	var newCell := Vector2i(position.floor())
+	if newCell.x != oldCell.x:
+		if gameDirector.isTileFull(newCell.x, oldCell.y):
+			if newCell.x < oldCell.x:
+				position.x = float(newCell.x + 1) + COLLISION_EPSILON
+			else:
+				position.x = float(newCell.x) - COLLISION_EPSILON
+	if newCell.y != oldCell.y:
+		if gameDirector.isTileFull(oldCell.x, newCell.y):
+			if newCell.y < oldCell.y:
+				position.y = float(newCell.y + 1) + COLLISION_EPSILON
+			else:
+				position.y = float(newCell.y) - COLLISION_EPSILON
+
 func cursorPosition() -> Vector2:
 	var cam = gameDirector.camera
 	var screen := Vector2i(Terminal.buffer_width, Terminal.buffer_height)
@@ -143,8 +179,13 @@ func runInput(delta: float):
 	if Input.is_action_just_pressed("Action"):
 		var pos = cursorPosition()
 		var posFloor = pos.floor()
-		if posFloor.x >= 0 && posFloor.y >= 0 && pos.distance_to(global_position) < MINING_DISTANCE:
-			gameDirector.mineTile(posFloor.x, posFloor.y)
+		if posFloor.x >= 0 && posFloor.y >= 0 && pos.distance_to(global_position) < MINING_DISTANCE && currentState != playerState.mining:
+			setPlayerState(playerState.mining)
+			lastSelectedPosition = posFloor
+
+func setPlayerState(state : playerState):
+	currentState = state
+	stateTimer = 0.0
 
 func save():
 	playerData.set("floatX",global_position.x)
