@@ -2,6 +2,7 @@ extends Node
 class_name Game_Director
 
 const TILE_SIZE := Vector2i(10, 5)
+const TILE_INNER := 5
 const TILE_BYTES := 6
 const MACRO_ZOOM := 0.4
 
@@ -60,7 +61,6 @@ func startGame() -> bool:
 	player.playerData = playerData
 	player.playerFileName = playerFileName
 	add_child(player)
-	
 	goodToGo = true
 	return true
 
@@ -72,8 +72,7 @@ func _process(delta: float) -> void:
 	camera.run(delta)
 	renderTiles()
 	renderEntities()
-	player.renderHealth()
-	renderText(0, "FPS: %d" % Engine.get_frames_per_second())
+	player.renderPlayerUI(delta)
 	Terminal.render()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,31 +82,50 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("Screenshot"):
 		Terminal.screenshot()
 
-func renderText(row: int, text: String):
-	for i in text.length():
-		Terminal.set_cell(i, row, text[i])
-
 func renderEntities():
 	entities.sort_custom(func(a, b): return a.global_position.rotated(-camera.rotation).y < b.global_position.rotated(-camera.rotation).y)
 	for entity in entities:
 		entity.render(camera)
 
-func loadSprite(face:Dictionary, flipped:bool) -> Array:
+func loadSprite(face:Dictionary) -> Array:
 	var points := []
-	var colors : Array = face.get("colors", [])
-	var glyphs : Array = face.get("glyphs", [])
-	for y in mini(glyphs.size(), TILE_SIZE.y):
-		var x := 0
-		for ch in glyphs[y]:
-			var size := 2 if ch.unicode_at(0) >= 0x2E80 else 1
-			if ch != " " && x + size <= TILE_SIZE.x:
-				var color := Color.WHITE
-				if y < colors.size() && x < colors[y].size():
-					color = Color.from_string(str(colors[y][x]), Color.WHITE)
-				var column := TILE_SIZE.x - x - size if flipped else x
-				var offset := Vector2(column + 0.5, y + 0.5) / Vector2(TILE_SIZE) - Vector2(0.5, 0.5)
-				points.append([offset, ch, color, size == 2])
-			x += size
+	var glyphs : String = face.get("glyphs", "")
+	var colors : String = face.get("colors", "")
+	var palette : Array = face.get("palette", [])
+	var fill : bool = face.get("fill", false)
+	for q in 4:
+		var rotated := []
+		for i in glyphs.length():
+			var ch := glyphs[i]
+			if ch == " ":
+				continue
+			var c := i % TILE_INNER
+			var r := i / TILE_INNER
+			var wide := ch.unicode_at(0) >= 0x2E80
+			var color := Color.WHITE
+			if i < colors.length():
+				color = Color.from_string(str(palette[colors[i].to_int()]), Color.WHITE)
+			for spot in [[c, r], [TILE_INNER - 1 - r, c], [TILE_INNER - 1 - c, TILE_INNER - 1 - r], [r, TILE_INNER - 1 - c]]:
+				var col : int = spot[0]
+				var row : int = spot[1]
+				if q == 0:
+					col = c
+					row = r
+				elif q == 1:
+					col = TILE_INNER - 1 - r
+					row = c
+				elif q == 2:
+					col = TILE_INNER - 1 - c
+					row = TILE_INNER - 1 - r
+				else:
+					col = r
+					row = TILE_INNER - 1 - c
+				var x := col * 2
+				var offset := Vector2(x + 0.5, row + 0.5) / Vector2(TILE_SIZE) - Vector2(0.5, 0.5)
+				rotated.append([offset, ch, color, wide])
+				if !wide && fill:
+					rotated.append([offset + Vector2(1, 0) / Vector2(TILE_SIZE.x, 1), ch, color, false])
+		points.append(rotated)
 	return points
 	
 func getTile(id:int) -> Dictionary:
@@ -117,15 +135,15 @@ func getTile(id:int) -> Dictionary:
 	var path := "res://assets/tiles/%d.json" % id
 	if FileAccess.file_exists(path):
 		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Dictionary && data.has("front") && data.has("side"):
-			var faces := []
-			for flipped in [false, true]:
-				for face in ["front", "side"]:
-					faces.append(loadSprite(data[face], flipped))
+		if data is Dictionary && data.has("glyphs"):
+			var sprite := loadSprite(data)
 			var glyph : String = data.get("macro_glyph", " ")
-			var color := Color.from_string(str(data.get("macro_color", "")), Color.WHITE)
+			var color := Color.WHITE
+			var palette : Array = data.get("palette", [])
+			if palette.size() > 0:
+				color = Color.from_string(str(palette[0]), Color.WHITE)
 			var macro := [[Vector2.ZERO, glyph, color, glyph.unicode_at(0) >= 0x2E80]]
-			tile = {"faces": faces, "macro": macro}
+			tile = {"faces": sprite, "macro": macro}
 	tileCache[id] = tile
 	return tile
 
@@ -261,10 +279,13 @@ func mineTile(x: int, y: int):
 	var height := int(worldMeta["height"])
 	if x < 0 || y < 0 || x >= width || y >= height:
 		return
+	if worldBin.decode_u16((y * width + x) * TILE_BYTES) == 6:
+		return
 	worldBin.encode_u16((y * width + x) * TILE_BYTES, 6)
 	AudioDirector.playSound(AudioDirector.SoundType.mine)
 
 func _exit_tree() -> void:
+	Terminal.clear()
 	save()
 
 func save():

@@ -8,7 +8,7 @@ var modelPath : String
 var flipped = false
 var modelScale = Vector3.ONE
 var yaw : float = 0.0
-var jointColor = Color.WHITE
+var jointColor = Color(1.0, 0.917, 0.0, 1.0)
 var lineColor = Color.GRAY
 var skeleton : Skeleton3D
 var animPlayer : AnimationPlayer

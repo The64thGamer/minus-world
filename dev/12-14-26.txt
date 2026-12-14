@@ -1,0 +1,5 @@
+Don't think I've talked about this yet, the reason "Hole" was a water texture is I intend on an 'empty' tile to be considered a hole that water can flow through, it'll track its water level, spread it to other tiles, and consider a velocity to move players and such based on its flow state. By default water will flow north to south, and worlds will always generate an ocean, so if you carve a line between the top and bottom of the ocean it'll make a river (and so the world gen will too when I get to that). 
+
+Anyways progress going good! I tried controller mining but don't like it, definitely sticking with mouse input, which may mess how I do combat mechanics. Textures have been compacted to 5x5 instead of 10x5 with some trickery, since dealing with single and double width cells SUCK. This also means I don't have to make sideways textures anymore.
+
+Also once the game gets to any stage of playablility it'd be fun to do a lets play series as it evolves. First episodes would be really short and get longer as it gets more complex. Would be great for player feedback and getting people interested!

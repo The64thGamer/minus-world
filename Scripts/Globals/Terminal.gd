@@ -54,6 +54,8 @@ var kitty_supported := false
 var probe_done := false
 var pending := ""
 var esc_timer := 0.0
+var mouse_cell := Vector2i(-1, -1)
+var mouse_captured := false
 
 func _ready() -> void:
 	if relaunch_in_terminal():
@@ -61,7 +63,7 @@ func _ready() -> void:
 	term_text_prior_to_game = sh("stty -g < /dev/tty").strip_edges()
 	sh("stty -icanon -echo min 1 time 0 < /dev/tty")
 	update_size()
-	printraw(ESC + "[?1049h" + ESC + "[?25l" + ESC + "[?1007l" + ESC + "[?1000h" + ESC + "[?1006h")
+	printraw(ESC + "[?1049h" + ESC + "[?25l" + ESC + "[?1007l" + ESC + "[?1000h" + ESC + "[?1003h" + ESC + "[?1006h")
 	printraw(ESC + "[?u" + ESC + "[c")
 	reset_buffer()
 	stdin_thread.start(read_stdin_loop)
@@ -88,7 +90,8 @@ func _exit_tree() -> void:
 	if kitty_supported:
 		printraw(ESC + "[<u")
 	sh("stty %s < /dev/tty" % (term_text_prior_to_game if term_text_prior_to_game != "" else "sane"))
-	printraw(ESC + "[?1006l" + ESC + "[?1000l" + ESC + "[?1007h" + ESC + "[?25h" + ESC + "[?1049l")
+	printraw(ESC + "[?1049h" + ESC + "[?25l" + ESC + "[?1007l" + ESC + "[?1000h" + ESC + "[?1003h" + ESC + "[?1006h")
+
 
 func clear() -> void:
 	printraw(ESC + "[2J" + ESC + "[H")
@@ -242,13 +245,33 @@ func handle_csi(params: String, final: String) -> void:
 			printraw(ESC + "[>27u")
 		return
 	if params.begins_with("<"):
-		if final == "M":
-			var wheel := int(params.substr(1).split(";")[0]) & 67
+		if final == "M" or final == "m":
+			var nums := params.substr(1).split(";")
+			var btn := int(nums[0])
+			var x := int(nums[1]) - 1
+			var y := int(nums[2]) - 1
+			if btn & 32 != 0:
+				mouse_cell = Vector2i(x, y)
+			var wheel := btn & 67
 			if wheel == 64:
 				send_wheel(MOUSE_BUTTON_WHEEL_UP)
 			elif wheel == 65:
 				send_wheel(MOUSE_BUTTON_WHEEL_DOWN)
+			elif btn & 32 == 0:
+				var mouse_button = MouseButton.MOUSE_BUTTON_NONE
+				match btn:
+					0: mouse_button = MOUSE_BUTTON_LEFT
+					1: mouse_button = MOUSE_BUTTON_MIDDLE
+					2: mouse_button = MOUSE_BUTTON_RIGHT
+					3: mouse_button = MOUSE_BUTTON_XBUTTON1
+				if mouse_button != MouseButton.MOUSE_BUTTON_NONE:
+					var e := InputEventMouseButton.new()
+					e.button_index = mouse_button
+					e.pressed = final == "M"
+					Input.parse_input_event(e)
 		return
+
+
 
 	var parts := params.split(";")
 	var event := 1
@@ -430,7 +453,6 @@ func screenshot():
 		txt.append(line)
 	var head := "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>body{background:#111;margin:0;padding:8px}pre{font-family:'Sarasa Mono SC','Noto Sans Mono CJK SC','MS Gothic',monospace;font-size:14px;line-height:1.2;white-space:pre;font-variant-ligatures:none;font-kerning:none;color:#ddd;margin:0}.w{display:inline-block;width:2ch;text-align:center;overflow:hidden}</style></head><body><pre>"
 	SaveDirector.save_screenshot("\n".join(txt),head + "".join(html) + "</pre></body></html>")
-
 
 func isWide(ch: String) -> bool:
 	var c := ch.unicode_at(0)

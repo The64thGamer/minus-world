@@ -1,8 +1,8 @@
 {
-  "name": "Tippy Top Grass",
-  "macro_glyph": "草",
-  "palette": ["#66cc44"],
+  "name": "Hole",
+  "macro_glyph": " ",
+  "palette": ["#000000"],
   "fill": false,
-  "glyphs": "高草...-....-....-....-....",
+  "glyphs": "                         ",
   "colors": "0000000000000000000000000",
 }

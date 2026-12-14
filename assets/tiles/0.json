@@ -1,8 +1,8 @@
 {
-  "name": "Tippy Top Grass",
+  "name": "Taffy Grass",
   "macro_glyph": "草",
-  "palette": ["#66cc44"],
+  "palette": ["#66cc44","#ff7799","#BFEB7F"],
   "fill": false,
-  "glyphs": "高草...-....-....-....-....",
-  "colors": "0000000000000000000000000",
+  "glyphs": "草     ´ .  ' 花  草 ∀ '  . ",
+  "colors": "0002002000020100200220200",
 }
