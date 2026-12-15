@@ -1,9 +1,9 @@
 {
   "name": "Wobble Stone",
   "collision": "full",
-  "macro_glyph": "2",
-  "palette": ["#66cc44"],
+  "macro_glyph": "◎",
+  "palette": ["#99929C","#8D8191","ABB1BA"],
   "fill": false,
-  "glyphs": "OoOoOoOoOoOoOoOoOoOoOoOoO",
-  "colors": "0000000000000000000000000",
+  "glyphs": "◟_◞◜◝◞石◜. 岩◟__◞◜◝岩◊石  ◝岩石",
+  "colors": "0120120120120120120120120",
 }

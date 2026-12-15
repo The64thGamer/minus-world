@@ -1,9 +1,9 @@
 {
-  "name": "Test3",
-  "collision": "full",
-  "macro_glyph": "3",
-  "palette": ["#66cc44"],
+  "name": "White Sand",
+  "collision": "none",
+  "macro_glyph": "沙",
+  "palette": ["#FAFAF0","#F0E6CE","E5FDFF"],
   "fill": false,
-  "glyphs": "-....-....-....-....-....",
-  "colors": "0000000000000000000000000",
+  "glyphs": "沙沙沙沙~沙沙/~~/~~沙~沙~~/沙~/沙沙沙",
+  "colors": "0000100211211010112012000",
 }

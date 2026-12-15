@@ -7,15 +7,20 @@ const RIVER_WIDTH := 0.1
 #		1 Byte for animation frame
 #		2 Bytes for age
 
+enum worldGenType{
+	version1,
+	version2,
+}
+
 func create_world(x:int, y:int, z:int, w:int):
 	var fileName = str(x)+"_"+str(y)+"_"+str(z)+"_"+str(w)
 
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (SaveDirector.get_stats() as Dictionary).get("global_seed",0)
+	rng.seed = absi(hash(Vector3i(x, y, z)) ^ (int((SaveDirector.get_stats() as Dictionary).get("global_seed", 0)) * 0x9E3779B1))
 	var width := rng.randi_range(20, 3000)
 	var height := rng.randi_range(20, 3000)
 
-	var data := generate_terrain(width, height, rng.randi())
+	var data = generate_terrain(width, height, rng.seed, Vector3(x,y,z))
 
 	var meta : Dictionary
 	meta.set("created_version", ProjectSettings.get_setting("application/config/version"))
@@ -26,10 +31,66 @@ func create_world(x:int, y:int, z:int, w:int):
 	SaveDirector.save_world(data, fileName)
 	SaveDirector.save_world_metadata(meta, fileName)
 
-func generate_terrain(width:int, height:int, noise_seed:int) -> PackedByteArray:
+func generate_terrain(width:int, height:int, noise_seed:int, xyz : Vector3, type:worldGenType = worldGenType.version2) -> PackedByteArray:
+	match(type):
+		worldGenType.version1:
+			return generate_v1(width,height,noise_seed,xyz)
+		worldGenType.version2:
+			return generate_v2(width,height,noise_seed,xyz)
+		_:
+			return generate_v2(width,height,noise_seed,xyz)
+
+func generate_v2(width:int, height:int, noise_seed:int, xyz : Vector3) -> PackedByteArray:
+	const TILE_WATER = 6
+	const TILE_FLOWER = 0
+	const TILE_SAND = 5
+	
+	const SAND_EXTRA_DEPTH = 0.7
+	const SAND_DEPTH = 0.45
+	const WATER_DEPTH = 0.4
+	const EDGE_WATER_DISTANCE = 30.0
+	const EDGE_RAMP_DISTANCE = 60.0
+	
+	var continentNoise := FastNoiseLite.new()
+	continentNoise.noise_type = FastNoiseLite.TYPE_PERLIN
+	continentNoise.seed = noise_seed
+	continentNoise.fractal_octaves = 5
+	continentNoise.frequency = 0.01
+	continentNoise.offset = xyz
+	
+	var continentExtraNoise := FastNoiseLite.new()
+	continentExtraNoise.noise_type = FastNoiseLite.TYPE_PERLIN
+	continentExtraNoise.seed = noise_seed
+	continentExtraNoise.fractal_octaves = 7
+	continentExtraNoise.frequency = 0.0099
+	continentExtraNoise.offset = xyz
+
+	var buffer := StreamPeerBuffer.new()
+	for ty in height:
+		for tx in width:
+			var tile = TILE_WATER
+			var distancefromedge = smoothstep(EDGE_WATER_DISTANCE, EDGE_RAMP_DISTANCE, min(min(tx, ty), min(width - 1 - tx, height - 1 - ty)))
+			var waterValue = clampf(distancefromedge - pow(abs(continentNoise.get_noise_2d(tx,ty) * 2 - 1 ),2),0,1)
+			var sandValue = clampf(distancefromedge - pow(abs(continentExtraNoise.get_noise_2d(tx,ty) * 2 - 1 ),2),0,1)
+			
+			if waterValue > WATER_DEPTH:
+				if sandValue < SAND_EXTRA_DEPTH || waterValue < SAND_DEPTH:
+					tile = TILE_SAND
+				elif sandValue >= SAND_DEPTH:
+					tile = TILE_FLOWER
+				
+			buffer.put_u16(tile)
+			buffer.put_u8(0)
+			buffer.put_u8(0)
+			buffer.put_u16(0)
+	return buffer.data_array
+
+
+func generate_v1(width:int, height:int, noise_seed:int, xyz : Vector3) -> PackedByteArray:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	noise.seed = noise_seed
+	noise.offset = xyz
 	noise.frequency = 0.05
 
 	var rivers := FastNoiseLite.new()
