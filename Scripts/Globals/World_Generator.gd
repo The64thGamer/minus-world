@@ -50,57 +50,81 @@ func generate_v2(width:int, height:int, noise_seed:int, xyz : Vector3) -> Packed
 	const SAND_EXTRA_DEPTH = 0.3
 	const SAND_DEPTH = 0.47
 	const WATER_DEPTH = 0.4
-	const EDGE_WATER_DISTANCE = 30.0
-	const EDGE_RAMP_DISTANCE = 60.0
+	const MOUNTAIN_DEPTH = 0.5
+	
+	const LAND_REMAP_LOW = 0.1
+	const LAND_REMAP_HI = 0.9
+	const EDGE_WATER_DISTANCE = 20.0
+	const EDGE_RAMP_DISTANCE = 100.0
 	const RANDOMBEACHROCKCHANCE = 0.1
 	const RANDOMBEACHROCKSHORELINE_DEPTH = 0.9
+	const LANDMARK_MAX_DISTANCE = 100.0
 	
 	var continentNoise := FastNoiseLite.new()
 	continentNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	continentNoise.seed = noise_seed
-	continentNoise.fractal_octaves = 5
-	continentNoise.frequency = 0.001
+	continentNoise.fractal_octaves = 4
+	continentNoise.frequency = 0.005
 	continentNoise.offset = xyz
 	
 	var continentExtraNoise := FastNoiseLite.new()
 	continentExtraNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	continentExtraNoise.seed = noise_seed
-	continentExtraNoise.fractal_octaves = 7
-	continentExtraNoise.frequency = 0.0015
+	continentExtraNoise.fractal_octaves = 6
+	continentExtraNoise.frequency = 0.0055
 	continentExtraNoise.offset = xyz
 	
 	var pureNoise = RandomNumberGenerator.new()
 	pureNoise.seed = noise_seed
-
+	
+	var landmark = Vector2(width * 0.5 + pureNoise.randf_range(-width * 0.2, width * 0.2), height * 0.5 + pureNoise.randf_range(-height * 0.2, height * 0.2))
+	
 	var buffer := StreamPeerBuffer.new()
 	for ty in height:
 		for tx in width:
 			var tile = TILE_WATER
 			var distancefromedge = clampf((min(min(tx, ty), min(width - 1 - tx, height - 1 - ty)) - EDGE_WATER_DISTANCE) / EDGE_RAMP_DISTANCE, 0.0, 1.0)
+			var distancefromLandmark = clampf(1.0 - Vector2(tx, ty).distance_to(landmark) / LANDMARK_MAX_DISTANCE, 0.0, 1.0)
 			var pureRandom = pureNoise.randf()
+			
+			var sampleRemapContinent = continentNoise.get_noise_2d(tx,ty)
+			var sampleRemapContinentExtra = continentExtraNoise.get_noise_2d(tx,ty)
 			
 			var waterValue = 0
 			waterValue += distancefromedge
-			waterValue -= pureRandom * 0.01
-			waterValue += (continentNoise.get_noise_2d(tx,ty) * 2) - 0.25
+			waterValue += pureRandom * 0.001
+			waterValue *= remap(sampleRemapContinent,-1,1,LAND_REMAP_LOW,LAND_REMAP_HI)
+			waterValue += distancefromLandmark
 			waterValue = clampf(waterValue,0,1)
 			
 			var sandValue = 0
 			sandValue += distancefromedge 
-			sandValue -= pureRandom * 0.05
-			sandValue += (continentExtraNoise.get_noise_2d(tx,ty) * 2) - 0.25
+			sandValue -= pureRandom * 0.005
+			sandValue *= remap(sampleRemapContinentExtra,-1,1,LAND_REMAP_LOW,LAND_REMAP_HI)
+			sandValue += distancefromLandmark
 			sandValue = clampf(sandValue,0,1)
+			
+			var mountainValue = 0
+			if waterValue > MOUNTAIN_DEPTH:
+				mountainValue = 0.65
+			mountainValue -= pureRandom * 0.05
+			mountainValue += distancefromLandmark
+			mountainValue *= remap(sampleRemapContinentExtra,-1,1,0.5,1)
+			
+			mountainValue = clampf(mountainValue,0,1)
 			
 			#Generate Start
 			if waterValue > WATER_DEPTH:
 				if sandValue < SAND_EXTRA_DEPTH || waterValue < SAND_DEPTH:
-					#if pureRandom <= RANDOMBEACHROCKCHANCE && distancefromedge < RANDOMBEACHROCKSHORELINE_DEPTH:
-					if distancefromedge < RANDOMBEACHROCKSHORELINE_DEPTH:
+					if pureRandom <= RANDOMBEACHROCKCHANCE && distancefromedge < RANDOMBEACHROCKSHORELINE_DEPTH:
 						tile = TILE_COBBLE
 					else:
 						tile = TILE_SAND
 				elif sandValue >= SAND_DEPTH:
-					tile = TILE_FLOWER
+					if mountainValue > MOUNTAIN_DEPTH:
+						tile = TILE_ROCK
+					else:
+						tile = TILE_FLOWER
 				
 			buffer.put_u16(tile)
 			buffer.put_u8(0)
