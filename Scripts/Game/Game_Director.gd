@@ -37,8 +37,7 @@ func startGame() -> bool:
 	worldFilename = str(playerData.get("posX") as int)+"_"+str(playerData.get("posY") as int)+"_"+str(playerData.get("posZ") as int)+"_"+str(playerData.get("posW") as int)
 	worldMeta = SaveDirector.get_world(worldFilename)
 
-	if worldMeta == null:
-		print(worldFilename)
+	if worldMeta == null || playerData.get("name","") == "DEBUG":
 		WorldGenerator.create_world(playerData.get("posX") as int,playerData.get("posY") as int,playerData.get("posZ") as int,playerData.get("posW") as int)
 		worldMeta = SaveDirector.get_world(worldFilename)
 		if worldMeta == null:
@@ -282,10 +281,18 @@ func generatePlayerPosition(data:Dictionary):
 func generatePlayerFloats(data:Dictionary):
 	var width = worldMeta.get("width")
 	var height = worldMeta.get("height")
-	data.set("floatX",randf_range(width / 10 * 4,width / 10 * 6))
-	data.set("floatY",randf_range(height / 10 * 4,height / 10 * 6))
+	var attempts := 0
+	var floatX := randf_range(width / 10 * 4, width / 10 * 6)
+	var floatY := randf_range(height / 10 * 4, height / 10 * 6)
+	while (isTileFull(int(floatX), int(floatY)) || worldBin.decode_u16((int(floatY) * width + int(floatX)) * TILE_BYTES) == 6) && attempts < 100:
+		floatX = randf_range(width / 10 * 4, width / 10 * 6)
+		floatY = randf_range(height / 10 * 4, height / 10 * 6)
+		attempts += 1
+	data.set("floatX",floatX)
+	data.set("floatY",floatY)
 	SaveDirector.save_character(data,playerFileName)
 	return
+
 
 func mineTile(x: int, y: int) -> bool:
 	var width := int(worldMeta["width"])

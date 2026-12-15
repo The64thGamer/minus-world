@@ -44,38 +44,61 @@ func generate_v2(width:int, height:int, noise_seed:int, xyz : Vector3) -> Packed
 	const TILE_WATER = 6
 	const TILE_FLOWER = 0
 	const TILE_SAND = 5
+	const TILE_ROCK = 3
+	const TILE_COBBLE = 4
 	
-	const SAND_EXTRA_DEPTH = 0.7
-	const SAND_DEPTH = 0.45
+	const SAND_EXTRA_DEPTH = 0.3
+	const SAND_DEPTH = 0.47
 	const WATER_DEPTH = 0.4
 	const EDGE_WATER_DISTANCE = 30.0
 	const EDGE_RAMP_DISTANCE = 60.0
+	const RANDOMBEACHROCKCHANCE = 0.1
+	const RANDOMBEACHROCKSHORELINE_DEPTH = 0.9
 	
 	var continentNoise := FastNoiseLite.new()
 	continentNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	continentNoise.seed = noise_seed
 	continentNoise.fractal_octaves = 5
-	continentNoise.frequency = 0.01
+	continentNoise.frequency = 0.001
 	continentNoise.offset = xyz
 	
 	var continentExtraNoise := FastNoiseLite.new()
 	continentExtraNoise.noise_type = FastNoiseLite.TYPE_PERLIN
 	continentExtraNoise.seed = noise_seed
 	continentExtraNoise.fractal_octaves = 7
-	continentExtraNoise.frequency = 0.0099
+	continentExtraNoise.frequency = 0.0015
 	continentExtraNoise.offset = xyz
+	
+	var pureNoise = RandomNumberGenerator.new()
+	pureNoise.seed = noise_seed
 
 	var buffer := StreamPeerBuffer.new()
 	for ty in height:
 		for tx in width:
 			var tile = TILE_WATER
-			var distancefromedge = smoothstep(EDGE_WATER_DISTANCE, EDGE_RAMP_DISTANCE, min(min(tx, ty), min(width - 1 - tx, height - 1 - ty)))
-			var waterValue = clampf(distancefromedge - pow(abs(continentNoise.get_noise_2d(tx,ty) * 2 - 1 ),2),0,1)
-			var sandValue = clampf(distancefromedge - pow(abs(continentExtraNoise.get_noise_2d(tx,ty) * 2 - 1 ),2),0,1)
+			var distancefromedge = clampf((min(min(tx, ty), min(width - 1 - tx, height - 1 - ty)) - EDGE_WATER_DISTANCE) / EDGE_RAMP_DISTANCE, 0.0, 1.0)
+			var pureRandom = pureNoise.randf()
 			
+			var waterValue = 0
+			waterValue += distancefromedge
+			waterValue -= pureRandom * 0.01
+			waterValue += (continentNoise.get_noise_2d(tx,ty) * 2) - 0.25
+			waterValue = clampf(waterValue,0,1)
+			
+			var sandValue = 0
+			sandValue += distancefromedge 
+			sandValue -= pureRandom * 0.05
+			sandValue += (continentExtraNoise.get_noise_2d(tx,ty) * 2) - 0.25
+			sandValue = clampf(sandValue,0,1)
+			
+			#Generate Start
 			if waterValue > WATER_DEPTH:
 				if sandValue < SAND_EXTRA_DEPTH || waterValue < SAND_DEPTH:
-					tile = TILE_SAND
+					#if pureRandom <= RANDOMBEACHROCKCHANCE && distancefromedge < RANDOMBEACHROCKSHORELINE_DEPTH:
+					if distancefromedge < RANDOMBEACHROCKSHORELINE_DEPTH:
+						tile = TILE_COBBLE
+					else:
+						tile = TILE_SAND
 				elif sandValue >= SAND_DEPTH:
 					tile = TILE_FLOWER
 				

@@ -67,6 +67,10 @@ func _ready() -> void:
 	skelentity.setBoneLine("foot_l_end")
 	skelentity.debugBones = false
 	add_child(skelentity)
+	
+	if playerData.get("name","") == "DEBUG":
+		speed = 500.0
+		acceleration = 100.0
 
 func renderPlayerUI(delta:float):
 	var heartWidth := 2
